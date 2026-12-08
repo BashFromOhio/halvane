@@ -27,3 +27,16 @@ Halvane copies how the most durable proof-of-work coins launched, not how hype t
 ## Funding development without a premine
 
 A fair launch leaves no treasury. Kaspa covered development through community fundraising instead. Halvane will do the same: voluntary donations to a public, multi-signature address with published spending reports, plus grants. Nothing is taken from block rewards.
+
+## Running a public testnet node
+
+Any always-on machine works: a small VPS, a home server, or a container host.
+
+```bash
+docker build -t halvane .
+docker run -d --name halvane -p 8545:8545 -v halvane-data:/data \
+  -e MINE_TO=thlv1... halvane
+```
+
+Then open port 8545 and share `http://YOUR-IP:8545` so others can join with
+`halvane node --peer http://YOUR-IP:8545`. The explorer is served at the same address.
