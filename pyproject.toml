@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "halvane"
+version = "0.3.0"
+description = "Halvane (HLVN): an experimental post-quantum proof-of-work blockDAG"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+  "pqcrypto>=1.0",         # FIPS 204 / FIPS 205 signing and verification (Rust)
+  "dilithium-py>=1.4",     # FIPS 204 reference, used for deterministic key derivation
+  "mnemonic>=0.21",        # BIP-39
+  "cryptography>=42",      # keystore encryption
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+halvane = "halvane.cli:main"
+
+[tool.setuptools]
+packages = ["halvane"]
+
+[tool.setuptools.package-data]
+halvane = ["explorer.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "S"]
+ignore = ["E731", "S101", "S310", "S104", "S311"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "E402", "B018"]
+
+[project.urls]
+Repository = "https://github.com/BashFromOhio/halvane"
+Issues = "https://github.com/BashFromOhio/halvane/issues"

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Halvane Explorer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M32%206%20L58%2032%20L32%2058%20Z%22%20fill%3D%22%235EEAD4%22%20fill-opacity%3D%220.22%22/%3E%3Cpath%20d%3D%22M32%206%20L58%2032%20L32%2058%20L6%2032%20Z%22%20fill%3D%22none%22%20stroke%3D%22%235EEAD4%22%20stroke-width%3D%224.5%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M32%206%20L6%2032%20L32%2058%20Z%22%20fill%3D%22%235EEAD4%22/%3E%3Cpath%20d%3D%22M13%2029.6%20H43.5%20V24.8%20L55.5%2032%20L43.5%2039.2%20V34.4%20H13%20Z%22%20fill%3D%22%23E6EDF3%22/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0a0e13;--card:#121922;--line:#1f2a36;--fg:#e6edf3;--mute:#98a6b4;--blue:#5eead4;--red:#fb923c}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:18px 24px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+h1{margin:0;font-size:20px}.badge{background:#0f2e2a;color:var(--blue);padding:2px 10px;border-radius:99px;font-size:12px}
+input{flex:1;min-width:220px;background:var(--card);border:1px solid var(--line);color:var(--fg);padding:10px 12px;border-radius:8px;font-family:ui-monospace,monospace}
+main{padding:22px;max-width:1180px;margin:auto;display:flex;flex-direction:column;gap:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-size:19px}.stat small{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto}
+.card h2{margin:0 0 8px;font-size:15px;color:var(--mute);font-weight:500}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+th{color:var(--mute);font-weight:500}.mono{font-family:ui-monospace,monospace;font-size:12px}
+a{color:var(--blue)}pre{white-space:pre-wrap;word-break:break-all;font-size:12px;margin:0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+</style></head><body>
+<header><svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6 L58 32 L32 58 Z" fill="#5EEAD4" fill-opacity="0.22"/><path d="M32 6 L58 32 L32 58 L6 32 Z" fill="none" stroke="#5EEAD4" stroke-width="4.5" stroke-linejoin="round"/><path d="M32 6 L6 32 L32 58 Z" fill="#5EEAD4"/><path d="M13 29.6 H43.5 V24.8 L55.5 32 L43.5 39.2 V34.4 H13 Z" fill="#E6EDF3"/></svg><h1>Halvane Explorer</h1><span class="badge" id="net">testnet</span>
+<input id="q" placeholder="Block hash, transaction ID or thlv1… address, then Enter"></header>
+<main>
+<div class="stats" id="stats"></div>
+<div class="card"><h2>BlockDAG: newest blocks on the right. <span class="dot" style="background:var(--blue)"></span>blue
+<span class="dot" style="background:var(--red)"></span>red, ringed = selected chain</h2><svg id="dag" height="210" width="100%" role="img" aria-label="Recent blocks and their parent links"></svg></div>
+<div class="card" id="view"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s), api=p=>fetch(p).then(r=>r.json());
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const short=h=>h?h.slice(0,12)+'…':'';
+async function stats(){const i=await api('/info');$('#net').textContent=i.network+' · '+i.default_scheme+' · GHOSTDAG k='+i.ghostdag_k;
+$('#stats').innerHTML=[['Blocks',i.blocks],['Blue score',i.blue_score],['DAA score',i.daa_score],['Tips',i.tips],
+['Supply',i.supply_hlvn+' HLVN'],['Mempool',i.mempool],['Hashes / block',Number(i.hashes_per_block).toLocaleString()],['Peers',i.peers.length]]
+.map(([k,v])=>`<div class="stat"><small>${k}</small><b>${esc(v)}</b></div>`).join('')}
+async function drawDag(){const d=await api('/dag?limit=60'),svg=$('#dag'),W=svg.clientWidth||900,H=210;
+if(!d.length)return;const min=d[0].daa,max=d[d.length-1].daa,span=Math.max(1,max-min),lanes={},pos={};
+d.forEach(b=>{const l=lanes[b.daa]=(lanes[b.daa]||0)+1;pos[b.hash]=[20+(b.daa-min)/span*(W-40),30+(l-1)*36]});
+let s='';d.forEach(b=>b.parents.forEach(p=>{if(pos[p]){const[a,c]=pos[b.hash],[e,f]=pos[p];s+=`<line x1="${a}" y1="${c}" x2="${e}" y2="${f}" stroke="#2a3644"/>`}}));
+d.forEach(b=>{const[x,y]=pos[b.hash],col=b.color==='red'?'var(--red)':'var(--blue)';
+s+=`<a href="#${b.hash}"><circle cx="${x}" cy="${y}" r="8" fill="${col}" ${b.chain?'stroke="#fff" stroke-width="2"':''}><title>DAA ${b.daa} · ${b.color} · ${b.txs} tx</title></circle></a>`});
+svg.innerHTML=s}
+async function home(){const bs=await api('/blocks?limit=25');$('#view').innerHTML='<h2>Recent blocks</h2><table><tr><th>Hash</th><th>DAA</th><th>Blue score</th><th>Color</th><th>Parents</th><th>Txs</th><th>Miner</th></tr>'+
+bs.map(b=>`<tr><td class="mono"><a href="#${b.hash}">${short(b.hash)}</a></td><td>${b.daa_score}</td><td>${b.blue_score}</td><td>${b.color||'-'}${b.chain?' · chain':''}</td><td>${b.parents.length}</td><td>${b.tx_count}</td><td class="mono">${esc(short(b.miner||'genesis'))}</td></tr>`).join('')+'</table>'}
+async function block(h){const b=await api('/block/'+h);if(b.error)return $('#view').innerHTML=esc(b.error);
+$('#view').innerHTML=`<h2>Block ${short(b.hash)}</h2><table>${[['Hash',b.hash],['Color',(b.color||'-')+(b.chain?' (selected chain)':'')],['Merged by',b.merged_by],['DAA score',b.daa_score],['Blue score',b.blue_score],['Confirmations',b.confirmations],['Miner',b.miner],['Size',b.size+' bytes']].map(([k,v])=>`<tr><th>${k}</th><td class="mono">${esc(v)}</td></tr>`).join('')}
+<tr><th>Parents</th><td class="mono">${b.parents.map(p=>`<a href="#${p}">${short(p)}</a>`).join(' ')}</td></tr></table>
+<h2 style="margin-top:14px">Transactions</h2><table><tr><th>ID</th><th>From</th><th>To</th><th>Amount (HLVN)</th><th>Key</th><th>Accepted</th></tr>${b.transactions.map(t=>`<tr><td class="mono">${short(t.txid)}</td><td class="mono"><a href="#${t.from}">${short(t.from)}</a></td><td class="mono"><a href="#${t.to}">${short(t.to)}</a></td><td>${(t.amount/1e8).toFixed(8)}</td><td>${t.key}</td><td>${t.accepted?'yes':'no'}</td></tr>`).join('')}</table>`}
+async function addr(a){const d=await api('/address/'+a);$('#view').innerHTML=d.error?esc(d.error):`<h2>${esc(a)}</h2><table>${[['Balance',d.balance_hlvn+' HLVN'],['Next nonce',d.next_nonce],['Key registered',d.registered?'yes ('+d.scheme+')':'not yet']].map(([k,v])=>`<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</table>`}
+async function tx(t){const d=await api('/tx/'+t);$('#view').innerHTML=`<h2>Transaction</h2><pre>${esc(JSON.stringify(d,null,2))}</pre>`}
+async function route(){const h=location.hash.slice(1);if(/^t?hlv1/.test(h))return addr(h);
+if(/^[0-9a-f]{64}$/.test(h)){const b=await api('/block/'+h);return b.error?tx(h):block(h)}home()}
+$('#q').onkeydown=e=>{if(e.key==='Enter')location.hash=e.target.value.trim()};
+onhashchange=route;stats();drawDag();route();setInterval(()=>{stats();drawDag();if(!location.hash)home()},3000);
+</script></body></html>

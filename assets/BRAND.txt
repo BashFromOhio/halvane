@@ -1,0 +1,28 @@
+HALVANE BRAND KIT
+
+The mark: a lattice cell (the math behind Halvane's post-quantum signatures),
+cut in half for the halving, crossed by a weather-vane arrow pointing the way.
+
+Colors
+  Signal teal  #5EEAD4   mark and accents on dark backgrounds
+  Deep teal    #0F766E   mark and accents on light backgrounds
+  Ink          #0A0E13   backgrounds, text on light
+  Mist         #E6EDF3   text on dark, the arrow
+
+Type
+  Headlines: Space Grotesk Bold. Body: Inter.
+  The wordmark is outlined from Inter Display Bold (SIL Open Font License), so it needs no font installed.
+
+Files
+  svg/halvane-mark.svg          mark for dark backgrounds (transparent)
+  svg/halvane-mark-light.svg    mark for light backgrounds
+  svg/halvane-mark-mono.svg     one-color mark
+  svg/halvane-lockup-*.svg      mark + wordmark
+  svg/halvane-icon.svg          app icon (ink square)
+  svg/halvane-avatar.svg        profile picture, safe for circle crops
+  png/                          ready-to-upload sizes (avatar-400 for social profiles, icon-180 for Apple touch icon)
+  favicon.ico                   16/32/48 px
+
+Rules
+  Keep clear space equal to half the mark on every side.
+  Don't stretch, rotate, outline or recolor the arrow. Don't place the teal mark on light backgrounds; use the deep-teal version.
