@@ -22,6 +22,10 @@
 
 Run `halvane bench` to reproduce the size and speed numbers on your machine.
 
+## Rust node (in progress)
+
+A Rust port lives in [`rust/`](rust/README.md). It is checked byte for byte against vectors from this Python reference.
+
 ## Quick start
 
 ```bash

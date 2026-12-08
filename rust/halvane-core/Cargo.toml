@@ -1,0 +1,18 @@
+[package]
+name = "halvane-core"
+description = "Halvane consensus primitives: encoding, hashing, signatures, addresses, transactions, blocks and difficulty"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+fips204 = "0.5"
+fips205 = "0.5"
+sha3 = "0.10"
+primitive-types = { version = "0.13", default-features = false }
+
+[dev-dependencies]
+hex = "0.4"
+serde_json = "1"

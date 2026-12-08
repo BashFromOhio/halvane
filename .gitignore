@@ -8,3 +8,4 @@ data/
 *.dat
 keystore*.json
 wallet*.json
+rust/target/
